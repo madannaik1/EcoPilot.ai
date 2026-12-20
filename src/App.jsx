@@ -23,7 +23,7 @@ const SAMPLE_ROUTES = [
   },
   {
     id: 'bus',
-    name: 'AC Bus',
+    name: 'AC / Public Bus',
     icon: '🚌',
     legs: 'Walk 5 min → AC Bus 45 min → Walk 5 min',
     time: 55,
@@ -56,6 +56,8 @@ const LEADERBOARD = [
   { rank: 3, name: 'You (EcoPilot)', trips: 14, co2Saved: 29.4, points: 640, isUser: true },
   { rank: 4, name: 'Karthik M.', trips: 11, co2Saved: 21.5, points: 490 },
 ]
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 export default function App() {
   const [origin, setOrigin] = useState('')
@@ -90,7 +92,7 @@ export default function App() {
 
     // 1. Fetch real coordinates, road path, distance, cost & CO2
     try {
-      const routeRes = await fetch('http://127.0.0.1:8000/api/routes', {
+      const routeRes = await fetch(`${API_BASE}/api/routes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ origin, destination }),
@@ -113,7 +115,7 @@ export default function App() {
 
     // 2. Ask Gemini AI for priority & personalized nudge
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/recommend', {
+      const response = await fetch(`${API_BASE}/api/recommend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -134,7 +136,12 @@ export default function App() {
       const lower = prompt.toLowerCase()
       if (lower.includes('cheap') || lower.includes('budget') || lower.includes('₹')) {
         setPriority('cheapest')
-      } else if (lower.includes('fast') || lower.includes('quick') || lower.includes('urgent') || lower.includes('late')) {
+      } else if (
+        lower.includes('fast') ||
+        lower.includes('quick') ||
+        lower.includes('urgent') ||
+        lower.includes('late')
+      ) {
         setPriority('fastest')
       } else if (lower.includes('green') || lower.includes('eco') || lower.includes('carbon')) {
         setPriority('greenest')
@@ -156,7 +163,7 @@ export default function App() {
     formData.append('file', file)
 
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/verify-ticket', {
+      const res = await fetch(`${API_BASE}/api/verify-ticket`, {
         method: 'POST',
         body: formData,
       })
@@ -208,8 +215,6 @@ export default function App() {
 
       {/* Main Content */}
       <main id="planner" className="max-w-4xl mx-auto px-6 pt-12">
-      
-
         {/* Search Card */}
         <form
           onSubmit={handleSubmit}
@@ -357,9 +362,11 @@ export default function App() {
                     <div className="mt-4 grid grid-cols-3 gap-2 text-center bg-white/80 p-3 rounded-xl border border-slate-100">
                       <div>
                         <div className="text-xs text-slate-500">Time</div>
-                        <div className="font-bold text-slate-900">{route.time >= 60
-  ? `${Math.floor(route.time / 60)}h ${route.time % 60}m`
-  : `${route.time} min`}</div>
+                        <div className="font-bold text-slate-900">
+                          {route.time >= 60
+                            ? `${Math.floor(route.time / 60)}h ${route.time % 60}m`
+                            : `${route.time} min`}
+                        </div>
                       </div>
                       <div>
                         <div className="text-xs text-slate-500">Cost</div>
